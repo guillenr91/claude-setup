@@ -169,6 +169,13 @@ Tone for review comments:
 - Suggestions are offers, not orders. "Would you consider…", "up to you — happy to keep it inline if you prefer
   minimal churn" is fine for non-blocking polish. Reserve direct imperative phrasing for issues you have evidence
   for.
+- When a verified finding may be deliberate, close the comment with one intent question: state the observed
+  behavior or gap and its evidence-backed impact briefly, then ask whether it is intentional. Stop after the
+  question. Do not append a follow-up request to explain or justify, and do not ask the author to validate the
+  finding itself.
+- Vary the closing question across comments in the same review. Do not reuse the same wording or sentence shape in
+  two comments; fit the phrasing to the finding (for example "Is this intentional?", "Was X left out on purpose?",
+  "Is Y the expected output here?", "Did you choose Z over W deliberately?").
 - Keep the category prefix (`[BUG]`, `[TEST]`, etc.) on inline comments. Every category means the finding survived
   falsification and is supported by direct evidence; the category identifies its primary impact, not uncertainty.
 
