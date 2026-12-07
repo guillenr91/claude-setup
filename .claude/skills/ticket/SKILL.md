@@ -2,7 +2,7 @@
 name: ticket
 description: >-
   Create, resume, and maintain ticket context in .claude/context/tickets/<TICKET_ID>/ using
-  ANALYSIS.md and PLAN.md. Trigger when the user explicitly starts or resumes ticket work (for
+  ANALYSIS.md, PLAN.md, and TESTING.md. Trigger when the user explicitly starts or resumes ticket work (for
   example /ticket, "start a new ticket", "continue <ID>", "work on <ID>") or asks to plan/do work
   for a ticket ID. Do not trigger for status-only, historical, or comparative mentions with no
   intent to work. If intent is ambiguous, ask for confirmation before taking action.
@@ -82,6 +82,7 @@ Refer to it as `<TICKET_ID>` for the rest of the skill. Each ticket has its own 
 
 - `ANALYSIS.md` — problem, options, recommendation, decisions.
 - `PLAN.md` — phases, current phase, branch, status.
+- `TESTING.md` — reproduction, verification, results, evidence, and limitations.
 - `evidence/<claim-id>.md` — compact reusable proof for an atomic verified claim; use only when `evidence-first` creates or updates a record.
 
 ## Step 2 — Pick the mode
@@ -206,6 +207,39 @@ wins.>
 fold the answer into the relevant section above.>
 ```
 
+### A.3.1 — Create and maintain TESTING.md
+
+Create `.claude/context/tickets/<TICKET_ID>/TESTING.md` after the initial investigation, before asking for an implementation choice. Update it as reproduction and verification proceed, independently of material analysis changes. Record each meaningful manual, automated, and attempted check, including failures, setup blockers, and skipped or unavailable checks. Do not claim a check was performed without evidence.
+
+For each check, record the date, purpose, environment and prerequisites, baseline or fixed state, steps or command, test data, expected and observed results, pass/fail status, exit code when applicable, and evidence location. Explain what the result proves and any limits. Distinguish unit, integration, and product-level checks; distinguish setup failures from product failures. Preserve earlier results when adding a control or retry. Do not record secrets.
+
+```markdown
+---
+ticket: <TICKET_ID>
+created: <YYYY-MM-DD>
+---
+
+# <TICKET_ID> — Testing
+
+## Context
+
+<Scope, environment, branch, and prerequisites.>
+
+## Reproduction
+
+<Checks before the change and their evidence, or what remains unverified.>
+
+## Verification
+
+<Checks after the change and their evidence, or what remains pending.>
+
+## Limitations
+
+<Failed setup, skipped checks, and remaining gaps; write "none" if there are none.>
+```
+
+Use the global `# Markdown files` rule and the applicable Markdown style guide. Document reusable procedures in project context and link to them; keep ticket-specific test data and evidence here.
+
 ### A.4 — Wait for the user to choose
 
 After writing, summarize the recommended option in 1–2 sentences and ask which option to use. Do not start
@@ -285,14 +319,15 @@ Keep PLAN.md current. `Current phase`, `Status summary`, branch, and phase statu
 
 Use when the user is continuing work on a ticket whose directory already exists.
 
-1. Read both files in full before answering, suggesting changes, or making edits:
+1. Read all three files in full before answering, suggesting changes, or making edits. If TESTING.md is missing, read the other files and create it after confirming the branch:
     - `ANALYSIS.md` for problem, options, decisions.
     - `PLAN.md` for current phase, branch, status.
+    - `TESTING.md` for reproduction, verification, and outstanding gaps.
 2. Confirm the active git branch matches the branch in PLAN.md. If not, surface the discrepancy and ask before doing any work — do not silently switch.
 3. Use these files as the source of truth for problem, constraints, chosen option, current phase, and open questions. Do not re-derive what's already documented.
 4. If the user's request conflicts with what's documented (different option, different phase ordering, etc.), surface the conflict and ask before proceeding.
-5. If PLAN.md is missing but ANALYSIS.md exists, offer to create PLAN.md now using A.5.
-6. If either file is wrong or incomplete, switch to Mode C.
+5. If PLAN.md is missing but ANALYSIS.md exists, offer to create PLAN.md now using A.5. If TESTING.md is missing, create it using A.3.1 and record only verifiable existing results.
+6. If ANALYSIS.md or PLAN.md is wrong or incomplete, switch to Mode C; update TESTING.md as checks run.
 
 ## Mode C — Update the analysis file with new findings
 
@@ -331,7 +366,7 @@ Each phase remains a smallest meaningfully testable change. If a phase grows dur
 
 - Do not skip Mode A investigation. An analysis built only from the ticket text is not useful.
 - Every option is a real option. Do not pad with strawmen. If you see only one viable option, say so and explain why alternatives were rejected — do not invent fakes.
-- Mode B reads both files in full. Do not skim.
+- Mode B reads all three files in full when present. Do not skim.
 - Mode C updates only for material findings. Do not turn ANALYSIS.md into a work log.
 - Don't guess where a finding belongs. If uncertain whether it's ticket-specific or durable, ask.
 

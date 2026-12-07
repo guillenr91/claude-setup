@@ -12,6 +12,7 @@ project patterns when they conflict with a rule here.
 - [Null handling](#null-handling)
 - [Runtime entrypoints and config](#runtime-entrypoints-and-config)
 - [Helpers and comments](#helpers-and-comments)
+- [Mockito unit tests](#mockito-unit-tests)
 - [External calls and resources](#external-calls-and-resources)
 - [Streams and collection results](#streams-and-collection-results)
 - [Unit and magic-number conversions](#unit-and-magic-number-conversions)
@@ -27,6 +28,16 @@ Do: use an instance method and pass dependencies explicitly so behavior can be t
 Do not: introduce static methods for application behavior or helpers.
 
 Exception: retain a static method when a runtime or framework contract requires it, such as `main`. This rule does not prohibit calling existing library utilities or declaring constants.
+
+### Rule: reuse class-owned helper instances
+
+Trigger: a class creates a helper or collaborator only to call its methods, and the instance can safely serve the owning object's lifetime.
+
+Do: retain one `private final` instance and initialize it in the owning constructor using explicit dependencies. A field initializer is suitable for a dependency-free helper. Inject Spring-managed collaborators through the constructor so their lifecycle and proxies are preserved.
+
+Do not: repeatedly call `new Helper(...).operation(...)` or return a newly constructed reusable helper from a per-call factory. Do not replace instance ownership with static state, lazy initialization, setters, or application-context lookups.
+
+Exception: keep per-call construction for request/entity/result objects, builders, closeable resources, stateful or thread-confined objects, and helpers whose dependencies or callbacks capture invocation-specific state. Preserve fresh identity and resource ownership when reuse would change behavior.
 
 ### Rule: avoid reflection
 
@@ -383,6 +394,26 @@ Exception: read directly when the method is the only consumer and creating a con
 Use comments to explain project contracts and non-obvious intent in the fewest useful words. The fluent-pipeline
 rules apply to `Optional` and `Stream` chains, including `.filter`, `.map`, `.flatMap`, `.reduce`, `.collect`,
 `.sorted`, and `.takeWhile`.
+
+### Rule: bind class loggers to their declaring type
+
+Trigger: declaring an SLF4J logger in a class.
+
+Do: declare `private static final Logger log = LoggerFactory.getLogger(CurrentClass.class);` as the first field in the class.
+
+Do not: bind a class logger to another type, derive the logger name indirectly, or place it after constants and instance state.
+
+Exception: retain a framework-required logger declaration when the framework supplies or requires it.
+
+### Rule: name domain callback contracts
+
+Trigger: a constructor collaborator is represented by `Consumer`, `BiConsumer`, `Function`, or another generic functional type and its operation has stable domain meaning.
+
+Do: reuse or create a narrow named interface whose method names the domain operation and whose parameters name the values it accepts. Pass that contract directly to the constructor.
+
+Do not: use generic functional types for domain collaborators, especially when same-erasure callback types would obscure roles or prevent unambiguous Mockito constructor injection.
+
+Exception: retain generic functional types for local transformations, collection pipelines, and one-use adapters whose operation has no reusable domain contract.
 
 ### Rule: a helper's name and return type must match a single responsibility
 
@@ -758,6 +789,18 @@ Do not: name a ticket ID, reviewer, review tool, review pass, or review round in
 ```
 
 Exception: this rule is about comments in the code. Ticket IDs and reviewer references remain welcome in commit messages, PR descriptions, review threads, and other artifacts outside the source tree.
+
+## Mockito unit tests
+
+### Rule: select Mockito injection for the subject's dependency shape
+
+Trigger: a Mockito unit test creates a subject with constructor and/or mutable field dependencies.
+
+Do: inspect the subject's dependency shape before selecting injection. For constructor-only subjects with an unambiguous runtime-type dependency graph, declare every collaborator as a field-level `@Mock` and leave the `@InjectMocks` subject uninitialized so Mockito constructs it. For legacy subjects that also need mutable field injection, initialize constructor collaborators with `mock()`, explicitly construct the `@InjectMocks` subject with them, and let Mockito inject the remaining field mocks. Verify observable behavior, not constructor wiring alone.
+
+Do not: pass `null` merely to satisfy a constructor, use constructor-parameter mocks with a separately constructed subject, or assume Mockito combines constructor injection with subsequent field injection.
+
+Exception: explicitly construct the subject in setup when the test requires a real, delegating, or value collaborator that a mock cannot represent, or when two constructor collaborators have the same erased runtime type (for example, distinct generic callbacks). Retain `@InjectMocks` only when Mockito must inject remaining mutable legacy fields; otherwise do not annotate the explicitly constructed subject.
 
 ## External calls and resources
 
