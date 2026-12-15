@@ -8,6 +8,7 @@ Use this guide when converting Markdown documentation into Confluence pages or r
 
 - [Rule: Use the Atlassian MCP plugin for every Confluence read and write](#rule-use-the-atlassian-mcp-plugin-for-every-confluence-read-and-write)
 - [Rule: Know the degradations a reserializing write tool causes](#rule-know-the-degradations-a-reserializing-write-tool-causes)
+- [Rule: Update an existing page with one full-body structured HTML write](#rule-update-an-existing-page-with-one-full-body-structured-html-write)
 - [Rule: Round-trip through the structured format, not Markdown](#rule-round-trip-through-the-structured-format-not-markdown)
 - [Rule: Size the page so one full-body update fits in a single response](#rule-size-the-page-so-one-full-body-update-fits-in-a-single-response)
 - [Rule: Treat the Confluence title as the document H1](#rule-treat-the-confluence-title-as-the-document-h1)
@@ -52,6 +53,18 @@ Do: check for all of them when a page was written by any tool other than the Atl
 
 Do not: publish and hope. A degraded page needs a human to repair it in the editor, which is the cost this rule exists
 to avoid.
+
+### Rule: Update an existing page with one full-body structured HTML write
+
+Trigger: changing text on an existing Confluence page through the Atlassian plugin.
+Do: load the plugin's format guide for the update tool once per task before the first write. The tool refuses to guide you otherwise, and the guide's tool name is the page-update name, not the content-update name.
+Do: read the page as structured HTML and take the snapshot token from that same read. The update needs the cloud id, the content id, the snapshot token, and a body object with a format and a value. A body without a value is rejected as blank.
+Do: send the whole body in one call, copying native elements through unchanged: the TOC extension div, every media figure with its file id and collection, table column widths, and the local ids already present. Single-quoted JSON in attribute values is accepted on write. Elements added without a local id get one assigned by Confluence.
+Do: diff the new version against the previous one with the plugin's version-diff tool. It shows text changes only, since it renders Markdown and cannot show macros or media, so also read the HTML back.
+Do: ask the user to paste the text in the editor when two attempts have not changed the stored body.
+Do not: use the partial-edit input (old and new string pairs) as the first choice. In one observed case it returned success and created a new version with no change, twice, so a success status and a higher version number do not prove an edit landed.
+Do not: retry after a successful-looking call before reading the page back. A retry on a stale read can duplicate the change, and each empty save adds a version to the history.
+Do not: read as Markdown to check the result. The Markdown read reports a lossy conversion and drops the TOC, media figures, and attachments, so those elements look missing when they are not.
 
 ### Rule: Round-trip through the structured format, not Markdown
 
@@ -279,6 +292,7 @@ Do: fetch the page after publishing.
 Do: confirm the title, parent, and key content changed as intended.
 Do: verify formatting, not only content. Confirm code blocks are still block-level, nested lists still nest, ordered
 lists still count, and there is exactly one attribution footer.
+Do: when the page has native elements, read it back as structured HTML and confirm the TOC extension, each media figure, table column widths, and list nesting are present.
 Do: fix a formatting regression in the same turn it was introduced, while the intended body is still reconstructable.
 Do not: assume the Markdown converted correctly without reading the stored page back.
 Do not: report the page as updated based on content alone.
