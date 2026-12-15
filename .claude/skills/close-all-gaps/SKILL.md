@@ -25,9 +25,19 @@ Loops through investigate, verify, and record until no open gap remains, then re
 1. Build the gap list. Enumerate every open item: unverified claim, assumption, untested behavior, unknown, conflicting evidence, missing data, and unconfirmed requirement. Record each as `G<n>: <question> | status | evidence`.
 2. Discover resources. List every source reachable in this environment and use all that are relevant: local code, git history, tests, builds, local apps, CLIs, documentation, MCP servers, plugins, and skills (ticketing, wiki, logs, metrics, tracing, feature flags, cloud, databases, CI, code hosting). Do not assume a source is unavailable until you have checked the tool list or tried it.
 3. Pick the strongest evidence per gap. Prefer running or reproducing over reading, reading primary sources over summaries, and fresh data over recall. Cross-check load-bearing facts with a second independent source.
-4. Execute. Run tests, queries, reproductions, and lookups. Capture exact commands, inputs, outputs, and timestamps.
+4. Execute in parallel. Split independent gaps into separate tasks and run them concurrently per `## Parallel execution`. Capture exact commands, inputs, outputs, and timestamps.
 5. Update the list. Mark each gap `closed` (with cited evidence), `refuted`, or `open`. Add every new gap that surfaced during the work, including side effects and adjacent risks.
 6. Repeat from step 2 for open gaps until an exit condition is met. Re-verify any earlier conclusion that new evidence could invalidate.
+
+## Parallel execution
+
+- Parallelize as much as possible. Delegate each independent verification, research item, code read, data read, test run, and lookup to its own subagent, fork, or parallel tool call, using whatever delegation mechanism the agent has. Launch all independent tasks of a round in one batch, not one at a time.
+- Run sequentially only when a task needs another task's output. Do not delegate a check that is a single quick call you can run inline.
+- Brief each subagent as a peer: the gap it owns, what is already known or ruled out, the sources to use, the read-only constraint, and the evidence format to return (exact command or source, output, timestamp). Give each one gap or one source so scopes do not overlap.
+- Keep the gap list in the main agent only. Subagents report evidence; the main agent updates statuses and adds new gaps they surface.
+- Treat subagent reports as unverified until the evidence is checked. Re-run or spot-check every load-bearing claim directly or with a second independent source before marking a gap `closed`.
+- When a round returns new gaps, launch the next batch immediately.
+- When no delegation mechanism exists, run the tasks inline, batching independent tool calls in parallel where possible.
 
 ## Blocked gaps
 
