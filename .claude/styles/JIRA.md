@@ -8,6 +8,7 @@ posted to Jira via API or MCP tools. Applies to Jira Cloud (`*.atlassian.net`).
 ## Contents
 
 - [Rule: Use the Atlassian MCP plugin for every Jira read and write](#rule-use-the-atlassian-mcp-plugin-for-every-jira-read-and-write)
+- [Rule: Pass issue-edit fields as a list of key-value pairs](#rule-pass-issue-edit-fields-as-a-list-of-key-value-pairs)
 - [Rule: Match the markup to the write path's content format](#rule-match-the-markup-to-the-write-paths-content-format)
 - [Rule: Map every formatting need to a wiki-markup token](#rule-map-every-formatting-need-to-a-wiki-markup-token)
 - [Rule: Verify the stored body after any API post or edit](#rule-verify-the-stored-body-after-any-api-post-or-edit)
@@ -24,6 +25,17 @@ Do: when the plugin is not installed, stop and ask the user to install it. Do no
 Do: when the plugin is installed but not authenticated, stop and ask the user to authenticate, then retry.
 Do not: use a general-purpose assistant or other MCP server that exposes Jira write helpers. Those tools reformat submitted markup and append an attribution footer per call.
 Exception: read-only fetches through another tool are acceptable when the Atlassian plugin is unavailable and the content is only being summarized, never written back.
+
+### Rule: Pass issue-edit fields as a list of key-value pairs
+
+Trigger: changing an issue's description, summary, labels or any other field through the Atlassian MCP edit-issue tool (`editJiraIssue`).
+Do: pass `fields` as a JSON array of `{"key": "<fieldName>", "value": <value>}` objects, for example `[{"key": "description", "value": "<full Markdown body>"}]`, and set `contentFormat: markdown` for a Markdown description.
+Do: read the issue first and send the whole description with your changes merged in. The value replaces the full field; there is no append.
+Do: compare the `description` in the tool's response with what you sent. The response holds the stored body after the write. Hard line breaks (two trailing spaces) may come back with four spaces; that is not a defect.
+Do: when you are unsure whether a new field shape works, test it with a no-op edit first (for example `summary` set to its current value).
+Do not: pass `fields` as a JSON object (`{"description": "..."}`) or as a JSON string. Both fail validation with `fields: Invalid input`.
+Do not: pass a field as a top-level argument (`description`, `labels`). The tool ignores it and answers "Provide at least one field to edit".
+Do not: fall back to a comment when a description edit fails. Fix the call shape, or save the draft locally and hand it to the user for a paste in the web editor.
 
 ### Rule: Match the markup to the write path's content format
 
