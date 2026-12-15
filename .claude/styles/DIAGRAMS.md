@@ -8,6 +8,7 @@ documentation.
 ## Contents
 
 - [Tool](#tool)
+- [Mermaid in Markdown](#mermaid-in-markdown)
 - [File Structure](#file-structure)
 - [Page Layout](#page-layout)
 - [Color Coding](#color-coding)
@@ -21,9 +22,38 @@ documentation.
 
 Trigger: Creating any diagram for documentation.
 Do: Use diagrams.net (formerly draw.io) with `.drawio` format.
-Do not: Use PlantUML, Mermaid, or other text-based diagramming tools unless explicitly requested.
+Do not: Use PlantUML or other text-based diagramming tools unless explicitly requested.
+Exception: Mermaid is the secondary option for Markdown files only; see `Mermaid in Markdown`.
 
 Rationale: diagrams.net provides full control over element positioning, supports multi-page documents, and produces files editable in desktop, web, or VS Code.
+
+## Mermaid in Markdown
+
+### Rule: Use Mermaid only as a secondary option for Markdown files
+
+Trigger: writing or editing a Markdown file that describes a flow, sequence, state, dependency, or architecture a diagram would explain faster than prose.
+Do: use diagrams.net as the main tool; use Mermaid only when the diagram must live inline in a Markdown file that is read as Markdown (repository, editor, or Git host preview).
+Do: embed it in a fenced `mermaid` code block and keep the surrounding text; the diagram supplements it.
+Do not: add a diagram that restates a short list or a single step.
+Do not: use Mermaid for standalone diagrams, diagrams for Confluence, or any surface other than Markdown files.
+Exception: Markdown bound for Confluence. A Mermaid block publishes as plain code text, not a rendered diagram, because rendering needs a Marketplace app that may not be installed. Use a `.drawio` diagram exported as an image attachment, or another native visual.
+
+### Rule: Keep Mermaid diagrams simple
+
+Trigger: writing a Mermaid diagram.
+Do: show one idea per diagram and split larger flows into several diagrams.
+Do: keep it to roughly 10 nodes and short labels.
+Do: use the simplest type that fits (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`).
+Do not: nest subgraphs, chain long labels, or add styling that carries no meaning.
+
+### Rule: Apply the shared conventions to Mermaid
+
+Trigger: writing a Mermaid diagram.
+Do: apply the `Color Coding` palette through `classDef` only when color carries meaning, and add a legend when it does.
+Do: apply the `Workflow Elements` shapes: circle for start/end, rounded rectangle for steps, diamond for decisions.
+Do: label every decision branch `Yes` or `No`.
+Do: place a title or one-line caption directly above the code block.
+Do not: apply the draw.io-only rules (XML structure, canvas size, spacing, orthogonal connectors, waypoints); the renderer handles layout.
 
 ## File Structure
 

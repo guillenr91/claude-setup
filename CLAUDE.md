@@ -31,7 +31,7 @@ Before generating, modifying, or reviewing work in a domain covered by `.claude/
 
 - Style-guide instructions and style-guide edits → [CLAUDE.md](.claude/styles/CLAUDE.md)
 - Confluence pages and Confluence-targeted content → [CONFLUENCE.md](.claude/styles/CONFLUENCE.md)
-- Workflow diagrams, architecture diagrams, and visual documentation → [DIAGRAMS.md](.claude/styles/DIAGRAMS.md)
+- Workflow diagrams, architecture diagrams, visual documentation, and Mermaid diagrams in Markdown files → [DIAGRAMS.md](.claude/styles/DIAGRAMS.md)
 - Java code → [JAVA.md](.claude/styles/JAVA.md)
 - Jira issue descriptions, comments, and Jira-targeted drafts → [JIRA.md](.claude/styles/JIRA.md)
 - Markdown files that contain commands, setup steps, or procedures → [MARKDOWN.md](.claude/styles/MARKDOWN.md)
