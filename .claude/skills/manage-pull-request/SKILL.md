@@ -47,8 +47,10 @@ Triggers when someone leaves a comment, review, or requested change on a PR the 
 
 Follow in order. Do not merge or reorder steps. Do not skip because a step looks small.
 
-1. Analyze the incoming comment against the affected code. State plainly whether it is right, partially right, or wrong, and what the resulting change (if any) is.
-2. Apply the change locally. Do not commit yet.
+1. Validate each incoming concern using `code-review-rigor` Rule 3 before agreeing, proposing a fix, or changing code. Verify the current affected code, callers, requirements, tests, and the claimed trigger and impact; do not accept a comment because of its author or tool. For a partially valid comment, separate the confirmed portion from the unsupported portion and handle each through its applicable path.
+   - Confirmed: state the evidence and proposed change, then continue to step 2. For defects, follow the global `# Engineering standards` reproduction-and-test sequence before implementing the fix.
+   - Unconfirmed or disproved: record the internal `falsified` disposition required by Rule 3 and take no code action. Skip steps 2–8 for that concern; no commit or push is required for a no-change reply. Draft a brief reply with the specific verification limit or contrary evidence when available: `I couldn't confirm this concern, so I'm leaving the code unchanged for now. Can you share evidence or reproduction steps so I can verify it locally?` Do not imply the concern was disproved when evidence is merely unavailable. Continue to steps 9–10 for approval and posting, leave the thread unresolved, and revalidate if new evidence arrives. Continue handling other confirmed comments independently.
+2. Apply only the confirmed change locally. Do not commit yet.
 3. Run the fully impacted test suite end-to-end (not `--dryrun` alone) and confirm it passes. If local live runs are unavailable, run the closest verification the project supports and say so. Do not skip verification.
 4. Show the operator the diff and test result. Wait for approval to commit.
 5. Commit locally by invoking `commit-review`. Do not push. Do not mention reviewers, authors, or any human names in the commit message.

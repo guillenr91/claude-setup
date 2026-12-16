@@ -40,7 +40,7 @@ Applies review breadth, effort, triage, and reporting rules to every code review
    Also verify the change against the remaining `# Engineering standards` — local-pattern match (`Match local patterns`), prior-implementation alignment (`Align with prior implementations`), plus other applicable standards. Violations become findings and go through the falsification and triage passes. Do not restate those rules here — read them from the global instructions so they stay authoritative in one place.
 
 2. Use the highest effort level the task warrants. Default higher when the change touches security, data, auth, public APIs, or shared infrastructure.
-3. Falsify every candidate finding before it becomes a review finding. Popperian falsification, not verify-your-own-claim: for each candidate, name the single piece of in-session evidence that would prove the concern WRONG, then collect it. Findings survive by surviving the falsification attempt, not by being raised. Skipping this produces false-positive comments the operator has to filter later.
+3. Validate every candidate before treating it as a finding or acting on it, including concerns from humans, tools, subagents, and existing PR comments. Confirm the concrete trigger, affected behavior or rule, and impact with direct evidence from the current code and applicable requirements. Then attempt to falsify it: name the evidence that would prove the concern wrong and collect it. Failure to disprove a claim is not confirmation; require affirmative proof that it is a real, valid concern.
 
    Concrete falsification moves — pick the one(s) that would kill the finding:
 
@@ -56,9 +56,9 @@ Applies review breadth, effort, triage, and reporting rules to every code review
    Rules:
 
    - Apply `evidence-first` to the collected evidence — quote path:line, paste command output, or cite the fetched URL inline in your working notes for each finding.
-   - Drop any finding whose falsifying evidence you cannot obtain in-session — do NOT carry it forward as an "unverified concern" for the operator to filter. If important enough, get the evidence; if you can't, drop silently.
-   - Drop any finding the falsification pass actually falsified — record the falsifying evidence in your working notes but do NOT show it to the operator, include it in the triage table, or mention it in the summary. The operator's triage input is the surviving-after-falsification list only.
-   - Only findings that survived a real attempt to disprove them proceed to the review output.
+   - Investigate available evidence before discarding a candidate. If it cannot be affirmatively confirmed, or the required falsification evidence cannot be obtained, mark its internal disposition `falsified — unconfirmed`, record the missing proof, and discard it. This disposition means excluded from actionable findings, not proven false. Do not implement a change, include it in triage, or present it as an issue. Revalidate if new evidence arrives.
+   - When evidence disproves a candidate, mark it `falsified — disproved` and record the contrary evidence internally. Do not include discarded candidates in the triage table or summary. For an existing incoming PR comment, use the no-change reply path in `manage-pull-request` rather than silently ignoring the commenter.
+   - Only affirmatively confirmed findings that also survived a real falsification attempt proceed to review output or proposed fixes.
 4. Triage every surviving verified finding only after it has completed Rule 3. Do not put a hypothesis, unverified concern, or falsified concern in the table. Do not apply a fix, dismiss a verified concern, or select a review outcome before presenting the table and receiving the operator's choice. The first operator-facing output after a review pass must be this table, with one row per surviving concern and `#` starting at 1:
 
    ```markdown
